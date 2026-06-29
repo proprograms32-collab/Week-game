@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Describing Your Week - Updated Activities 1, 2, 3</title>
+<style>
+  :root{
+    --card:#ffffff; --ink:#222; --pink:#ff79a8; --blue:#39a9ff; --green:#5fd47a;
+    --yellow:#ffd86b; --orange:#ff9b47; --red:#ff6f61;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Comic Sans MS","Trebuchet MS",Arial,sans-serif;
+    background:radial-gradient(circle at top left,#fff 0,#fff8fc 38%,#eef8ff 100%);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  header{text-align:center;padding:22px 12px 8px}
+  h1{margin:0;font-size:clamp(28px,6vw,52px)}
+  .subtitle{font-size:clamp(15px,3vw,21px);color:#555;margin-top:8px}
+  .wrap{width:min(1050px,96vw);margin:0 auto 35px}
+  .topbar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+  .stat{
+    background:white;border:2px solid #eee;border-radius:18px;padding:12px;text-align:center;
+    box-shadow:0 8px 20px rgba(0,0,0,.05);font-weight:800;
+  }
+  .stat span{display:block;font-size:27px;margin-top:4px}
+  .screen{
+    display:none;background:white;border:3px solid #eee;border-radius:26px;padding:18px;
+    box-shadow:0 12px 30px rgba(0,0,0,.08);
+  }
+  .screen.active{display:block}
+  .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .game-card{
+    border:3px solid #eee;border-radius:24px;padding:18px;min-height:155px;cursor:pointer;
+    background:white;transition:.18s;
+  }
+  .game-card:hover{transform:translateY(-4px);box-shadow:0 12px 25px rgba(0,0,0,.08)}
+  .game-card h2{margin:4px 0 10px;font-size:25px}
+  .badge{display:inline-block;background:#fff2a8;border-radius:999px;padding:5px 11px;font-weight:900}
+  button{
+    border:0;border-radius:16px;padding:12px 18px;font-size:16px;font-weight:900;cursor:pointer;
+    background:#111;color:white;transition:.15s;
+  }
+  button:hover{transform:scale(1.03)}
+  .secondary{background:#eee;color:#111}.pink{background:var(--pink)}.blue{background:#1796e8}.green{background:#2ca94f}
+  .progress{height:14px;background:#eee;border-radius:99px;overflow:hidden;margin:12px 0}
+  .progress>div{height:100%;width:0%;background:linear-gradient(90deg,var(--pink),var(--yellow),var(--green));transition:.2s}
+  .question{
+    direction:ltr;text-align:center;font-size:clamp(24px,5vw,42px);font-weight:900;line-height:1.3;
+    background:#f8fbff;border:3px dashed #cfe9ff;border-radius:22px;padding:20px;margin:18px auto;
+  }
+  .small-note{text-align:center;color:#666;font-size:15px;margin:8px 0 14px}
+  .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:14px}
+  .option{
+    direction:ltr;background:white;color:#111;border:3px solid #eee;border-radius:20px;padding:16px;
+    min-height:60px;font-size:22px;box-shadow:0 6px 14px rgba(0,0,0,.04);
+  }
+  .option.correct{background:#dcffe4;border-color:#50c878}.option.wrong{background:#ffe0df;border-color:#ff6f61}
+  .feedback{min-height:38px;margin-top:14px;font-size:22px;font-weight:900;text-align:center}
+  .footer-actions{margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .pill{
+    direction:ltr;display:inline-flex;align-items:center;justify-content:center;min-width:120px;min-height:54px;
+    padding:12px 16px;border-radius:18px;border:3px solid #e9e9e9;background:#fff;font-weight:900;font-size:18px;
+    margin:6px;cursor:pointer;user-select:none;
+  }
+  .days-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;direction:ltr}
+  .day-slot{min-height:76px;border:3px dashed #ddd;background:#fff;border-radius:18px;padding:8px;text-align:center}
+  .day-slot strong{display:block;color:#888;margin-bottom:5px}
+  .bank{direction:ltr;text-align:center;padding:12px;border-radius:20px;background:#fff9e6;border:2px solid #ffe4a3}
+  .activity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;direction:ltr}
+  .activity-tile{
+    background:#fff;border:3px solid #eee;border-radius:24px;padding:14px;text-align:center;cursor:pointer;
+    min-height:132px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.04);
+  }
+  .activity-tile .emoji{font-size:66px;line-height:1}
+  .prompt-card{
+    background:#f3fbff;border:2px solid #bfe8ff;border-radius:18px;padding:14px;text-align:center;
+    margin:10px 0 15px;
+  }
+  .prompt-card .word{
+    direction:ltr;
+    font-size:clamp(26px,5vw,42px);
+    font-weight:900;
+    color:#111;
+  }
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:99}
+  .confetti span{position:absolute;top:-20px;font-size:24px;animation:fall 1.5s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+  @media(max-width:650px){
+    .topbar{grid-template-columns:1fr}
+    .screen{padding:13px}
+    .question{padding:14px}
+    .activity-tile{min-height:110px}
+    .activity-tile .emoji{font-size:58px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌈 Describing Your Week Game 🌈</h1>
+  <div class="subtitle">النشاط ١ + النشاط ٢ + النشاط ٣ فقط</div>
+</header>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="stat">النقاط ⭐<span id="score">0</span></div>
+    <div class="stat">المحاولة 🎯<span id="round">0</span></div>
+    <div class="stat">الأوسمة 🏅<span id="badges">0</span></div>
+  </div>
+
+  <section id="menu" class="screen active">
+    <div class="menu">
+      <div class="game-card" style="border-color:#cdeecf" onclick="startDays()">
+        <span class="badge">Activity 1</span>
+        <h2>📅 Days of the Week</h2>
+        <p>ترتيب أيام الأسبوع بحيث يبدأ الترتيب من Saturday.</p>
+      </div>
+      <div class="game-card" style="border-color:#cfe9ff" onclick="startPrepositions()">
+        <span class="badge">Activity 2</span>
+        <h2>⏰ Time Phrases</h2>
+        <p>اختيار ON / FROM / TO / AT في الجمل.</p>
+      </div>
+      <div class="game-card" style="border-color:#ffd5e4" onclick="startActivities()">
+        <span class="badge">Activity 3</span>
+        <h2>🖼️ Activities</h2>
+        <p>الكلمة تظهر فوق، والاختيارات صور فقط بدون أي كتابة على الصور.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <h2 id="gameTitle" style="text-align:center;margin-top:0"></h2>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div id="gameBody"></div>
+    <div id="feedback" class="feedback"></div>
+    <div class="footer-actions">
+      <button class="secondary" onclick="goMenu()">🏠 رجوع للقائمة</button>
+      <button id="nextBtn" class="pink" onclick="nextQuestion()" style="display:none">التالي ➜</button>
+      <button class="blue" onclick="resetScore()">تصفير النقاط</button>
+    </div>
+  </section>
+</div>
+
+<div id="confetti" class="confetti"></div>
+
+<script>
+let score=0, round=0, badges=0;
+let mode="", questions=[], index=0, answered=false;
+let daysSlots=[], selectedDay=null, selectedEl=null;
+const $ = id => document.getElementById(id);
+const shuffle = arr => [...arr].sort(()=>Math.random()-0.5);
+
+function updateStats(){ $("score").textContent=score; $("round").textContent=round; $("badges").textContent=badges; }
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active")); $(id).classList.add("active"); }
+function goMenu(){ show("menu"); $("feedback").textContent=""; }
+function resetScore(){ score=0; round=0; badges=0; updateStats(); $("feedback").textContent="تم تصفير النقاط ✨"; }
+function addScore(points=10){ score+=points; round+=1; if(score>0 && score%50===0){badges+=1; party();} updateStats(); }
+function party(){
+  const c=$("confetti"), icons=["⭐","💖","🌈","🏅","✨","🎉"];
+  for(let i=0;i<35;i++){
+    const s=document.createElement("span");
+    s.textContent=icons[Math.floor(Math.random()*icons.length)];
+    s.style.left=Math.random()*100+"vw";
+    s.style.animationDelay=(Math.random()*0.5)+"s";
+    c.appendChild(s);
+    setTimeout(()=>s.remove(),1800);
+  }
+}
+function setProgress(){ $("progressBar").style.width = questions.length ? (index/questions.length*100)+"%" : "0%"; }
+function finishGame(){
+  $("progressBar").style.width="100%";
+  $("gameBody").innerHTML=`<div class="question" style="direction:rtl">ممتاز! خلصت النشاط 🎉<br>نقاطك الآن: ${score} ⭐</div>`;
+  $("nextBtn").style.display="none";
+  $("feedback").textContent="أحسنت! 🏅";
+  badges+=1; updateStats(); party();
+}
+function esc(s){return s.replace(/'/g,"\\'");}
+
+// Activity 1: start from Saturday
+function startDays(){
+  mode="days"; index=0;
+  $("gameTitle").textContent="📅 Activity 1: Days of the Week";
+  show("game");
+  $("progressBar").style.width="0%";
+  $("feedback").textContent="";
+  $("nextBtn").style.display="none";
+  const days=["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"];
+  daysSlots=Array(7).fill(null); selectedDay=null; selectedEl=null;
+  $("gameBody").innerHTML=`
+    <div class="small-note">اضغطي على اليوم من الصندوق، ثم ضعيه بترتيبه الصحيح بدءًا من Saturday.</div>
+    <div class="bank" id="dayBank">${shuffle(days).map(d=>`<span class="pill" onclick="selectDay(this,'${d}')">${d}</span>`).join("")}</div>
+    <div class="days-grid">${days.map((d,i)=>`<div class="day-slot" onclick="placeDay(${i})"><strong>${i+1}</strong><span></span></div>`).join("")}</div>
+    <div class="footer-actions"><button class="green" onclick="checkDays()">تحقق ✅</button><button class="secondary" onclick="startDays()">إعادة 🔄</button></div>`;
+}
+function selectDay(el,day){
+  selectedDay=day; selectedEl=el;
+  document.querySelectorAll("#dayBank .pill").forEach(p=>p.style.outline="none");
+  el.style.outline="4px solid #ff79a8";
+}
+function placeDay(i){
+  if(!selectedDay) return;
+  daysSlots[i]=selectedDay;
+  document.querySelectorAll(".day-slot")[i].querySelector("span").innerHTML=`<span class="pill">${selectedDay}</span>`;
+  selectedEl.style.display="none"; selectedDay=null; selectedEl=null;
+}
+function checkDays(){
+  const days=["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday","Friday"];
+  if(days.every((d,i)=>daysSlots[i]===d)){
+    $("feedback").textContent="رائع! الترتيب صحيح ويبدأ من Saturday ✅";
+    addScore(20); badges+=1; updateStats(); party(); $("progressBar").style.width="100%";
+  } else {
+    $("feedback").textContent="راجعي الترتيب الصحيح: Saturday, Sunday, Monday, Tuesday, Wednesday, Thursday, Friday";
+    round+=1; updateStats();
+  }
+}
+
+// Activity 2
+function startPrepositions(){
+  mode="quiz"; index=0; answered=false;
+  $("gameTitle").textContent="⏰ Activity 2: Time Phrases";
+  questions=shuffle([
+    {q:"I go to the gym ___ Monday.",a:"on",opts:["on","from","to","at"],ex:"ON + days"},
+    {q:"We eat dinner ___ Sunday.",a:"on",opts:["on","from","to","at"],ex:"ON + days"},
+    {q:"I work ___ 8am.",a:"from",opts:["on","from","to","at"],ex:"FROM = starting point"},
+    {q:"I work from 8am ___ 5pm.",a:"to",opts:["on","from","to","at"],ex:"TO = finishing point"},
+    {q:"The class is from Sunday ___ Thursday.",a:"to",opts:["on","from","to","at"],ex:"FROM ... TO"},
+    {q:"I get up ___ 6am.",a:"at",opts:["on","from","to","at"],ex:"AT + time"},
+    {q:"We eat lunch ___ 12:30pm.",a:"at",opts:["on","from","to","at"],ex:"AT + time"},
+    {q:"She goes swimming ___ Saturday.",a:"on",opts:["on","from","to","at"],ex:"ON + days"}
+  ]);
+  show("game"); renderQuiz();
+}
+function renderQuiz(){
+  answered=false; setProgress();
+  if(index>=questions.length) return finishGame();
+  const item=questions[index];
+  $("nextBtn").style.display="none";
+  $("feedback").textContent="";
+  $("gameBody").innerHTML=`<div class="question">${item.q}</div>
+    <div class="small-note">اختاري الإجابة الصحيحة</div>
+    <div class="options">${shuffle(item.opts).map(o=>`<button class="option" onclick="answerQuiz(this,'${esc(o)}')">${o}</button>`).join("")}</div>`;
+}
+function answerQuiz(btn,val){
+  if(answered) return;
+  answered=true;
+  const item=questions[index];
+  document.querySelectorAll(".option").forEach(b=>{ if(b.textContent.trim()===item.a) b.classList.add("correct"); });
+  if(val===item.a){
+    btn.classList.add("correct");
+    $("feedback").textContent="صح! "+item.ex+" ✅";
+    addScore(10); party();
+  } else {
+    btn.classList.add("wrong");
+    $("feedback").textContent="الجواب الصحيح: "+item.a+" — "+item.ex;
+    round+=1; updateStats();
+  }
+  $("nextBtn").style.display="inline-block";
+}
+
+// Activity 3: visible word above, no text on image choices
+function startActivities(){
+  mode="activities"; index=0; answered=false;
+  $("gameTitle").textContent="🖼️ Activity 3: Pictures Only";
+  questions=shuffle([
+    {word:"go to the gym",a:"🏋️",opts:["🏋️","🏊‍♀️","🎾","⚽"]},
+    {word:"go swimming",a:"🏊‍♀️",opts:["🏊‍♀️","📰","🛁","📺"]},
+    {word:"play tennis",a:"🎾",opts:["🎾","⚽","🍱","⏰"]},
+    {word:"play soccer",a:"⚽",opts:["⚽","🏋️","🛏️","🍽️"]},
+    {word:"read the newspaper",a:"📰",opts:["📰","📺","🎾","💼"]},
+    {word:"take a bath",a:"🛁",opts:["🛁","🍱","🏊‍♀️","⏰"]},
+    {word:"go to work",a:"💼",opts:["💼","🛏️","🍽️","🏋️"]},
+    {word:"eat lunch",a:"🍱",opts:["🍱","🛁","⚽","📺"]},
+    {word:"eat dinner",a:"🍽️",opts:["🍽️","⏰","📰","🎾"]},
+    {word:"watch TV",a:"📺",opts:["📺","💼","🏊‍♀️","🛏️"]},
+    {word:"go to bed",a:"🛏️",opts:["🛏️","🍱","⚽","🛁"]},
+    {word:"get up",a:"⏰",opts:["⏰","📰","🏋️","🍽️"]}
+  ]);
+  show("game"); renderActivities();
+}
+function renderActivities(){
+  answered=false; setProgress();
+  if(index>=questions.length) return finishGame();
+  const item=questions[index];
+  $("nextBtn").style.display="none";
+  $("feedback").textContent="";
+  $("gameBody").innerHTML=`
+    <div class="prompt-card">
+      <div class="small-note">اختاري الصورة المناسبة للكلمة التالية:</div>
+      <div class="word">${item.word}</div>
+    </div>
+    <div class="activity-grid">
+      ${shuffle(item.opts).map(icon=>`<div class="activity-tile" onclick="answerActivity(this,'${icon}')"><div class="emoji">${icon}</div></div>`).join("")}
+    </div>`;
+}
+function answerActivity(tile,val){
+  if(answered) return;
+  const item=questions[index];
+  if(val===item.a){
+    answered=true;
+    tile.style.borderColor="#50c878";
+    tile.style.background="#dcffe4";
+    $("feedback").textContent="صح! ✅";
+    addScore(10); party();
+    $("nextBtn").style.display="inline-block";
+  } else {
+    tile.style.borderColor="#ff6f61";
+    tile.style.background="#ffe0df";
+    $("feedback").textContent="حاولي مرة ثانية ✨";
+    round+=1; updateStats();
+  }
+}
+
+function nextQuestion(){
+  index++;
+  if(mode==="quiz") renderQuiz();
+  if(mode==="activities") renderActivities();
+}
+updateStats();
+</script>
+</body>
+</html>
